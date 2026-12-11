@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <springProperty name="APP_NAME" source="spring.application.name" defaultValue="storex-backend"/>
+    <springProperty name="WEBHOOK_URL" source="alert.discord.webhook-url" defaultValue=""/>
+    <springProperty name="ALERT_PLATFORM" source="alert.discord.platform" defaultValue="discord"/>
+
+    <property name="LOG_PATTERN"
+              value="[%X{requestId:--}] %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Custom appender: ban log ERROR len Discord/Slack webhook -->
+    <appender name="DISCORD" class="com.storex.common.logging.DiscordAppender">
+        <webhookUrl>${WEBHOOK_URL}</webhookUrl>
+        <platform>${ALERT_PLATFORM}</platform>
+        <appName>${APP_NAME}</appName>
+        <username>StoreX Alert</username>
+        <timeoutSeconds>5</timeoutSeconds>
+    </appender>
+
+    <!-- Boc trong AsyncAppender: Discord cham/sap cung khong lam cham request -->
+    <appender name="ASYNC_DISCORD" class="ch.qos.logback.classic.AsyncAppender">
+        <!-- Loc ngay tu dau: chi dua log ERROR vao hang doi -->
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>ERROR</level>
+        </filter>
+        <queueSize>500</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <neverBlock>true</neverBlock>
+        <!-- MDC (requestId) van duoc AsyncAppender giu lai cho thread gui webhook -->
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="DISCORD"/>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_DISCORD"/>
+    </root>
+
+</configuration>

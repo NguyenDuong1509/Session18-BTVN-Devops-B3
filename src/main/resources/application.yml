@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: storex-backend
+
+server:
+  port: 8080
+
+alert:
+  discord:
+    # KHONG commit webhook that len Git: truyen qua bien moi truong DISCORD_WEBHOOK_URL
+    webhook-url: ${DISCORD_WEBHOOK_URL:}
+    # discord | slack
+    platform: ${ALERT_PLATFORM:discord}
